@@ -316,7 +316,9 @@ de la base de justo antes en `data/importacion-homebank-2025/`.
 - **Indexa Capital**, de tipo inversión: 60.740 € aportados, lo mismo que dice
   Indexa, y 63.759,24 € de valor en septiembre. Lo aportado antes de 2025 es
   saldo inicial; lo de después son traspasos emparejados desde CaixaBank. Tiene
-  la valoración de cada cierre de mes desde diciembre de 2024.
+  la valoración de cada cierre de mes desde diciembre de 2024, y la cifra de su
+  índice de enero de 2025 a octubre de 2026, sacada de los informes en PDF: faltan
+  mayo, agosto y noviembre de 2025, que no da ningún informe.
 - **Plan pensiones Olga** sigue de tipo banco por decisión del usuario, con sus
   14.650 € aportados; su valor real será otro. **No tocar.**
 - **Dos depósitos de EuroCaja Rural** (anual al 2,30 %, vence 20/08/2027; nueve
@@ -370,6 +372,11 @@ Nada.
   «Valor | Frente al índice», el mismo del panel, que ahora vive en `tnt.js`. La del
   fondo la calcula TNT, ponderada por tiempo. La base de demostración tiene un fondo
   inventado, y los tres gráficos respetan el movimiento reducido.
+- **2/12** — El histórico del índice del fondo, de los 23 informes en PDF (enero de
+  2025 a noviembre de 2026): 19 cifras. Los correos no sirven, solo traen la diferencia
+  con el índice. El informe de enero de 2026 dice «hasta diciembre 2026» por errata;
+  su cifra es la de diciembre de 2025. En los 23, el total final cuadra al céntimo con
+  las valoraciones. Copia previa junto a la base.
 - **2/12** — Los recibos del plan de pensiones de Olga en ING, a «Inversión › Planes
   de pensiones», también los de 2025: 44 cambiados, los de noviembre ya venían así. El
   lado del plan sigue en «Traspaso entre cuentas». Al ser traspasos no cambia ningún
