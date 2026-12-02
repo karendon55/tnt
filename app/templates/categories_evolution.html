@@ -88,6 +88,7 @@
             data: data,
             options: {
                 responsive: true,
+                ...tntSinMovimiento(),
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: { position: 'bottom', labels: { color: text, font: { size: 12 } } },

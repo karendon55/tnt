@@ -22,6 +22,33 @@ window.tntRepintar = window.tntRepintar || [];
     });
 })();
 
+// ============ Conmutador de vistas ============
+// Un grupo de botones [data-vista] del que solo uno está pulsado: «Saldo |
+// Neto mensual» en el panel y «Valor | Frente al índice» en cada fondo de
+// Inversiones. Trabaja dentro de su grupo, así que puede haber varios en una
+// página. Engancha los clics una sola vez y devuelve una función que dice qué
+// vista está pulsada, para repintar la misma al cambiar de tema.
+window.tntConmutador = function (grupo, alElegir) {
+    const botones = Array.from(grupo.querySelectorAll('button[data-vista]'));
+    botones.forEach(btn => btn.addEventListener('click', () => {
+        botones.forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        alElegir(btn.dataset.vista);
+    }));
+    return () => (botones.find(b => b.classList.contains('is-active')) || botones[0]).dataset.vista;
+};
+
+// ============ Gráficos sin movimiento si se pide ============
+// pantallas.css para las animaciones y transiciones de quien pide movimiento
+// reducido, pero Chart.js anima el lienzo desde JavaScript y no se entera. Las
+// páginas con gráficos ponen esto en sus opciones: `...tntSinMovimiento()`.
+window.tntSinMovimiento = function () {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? { animation: false } : {};
+};
+
 // ============ Confeti de rayos ============
 function tntConfetti(options) {
     const opts = Object.assign({ count: 40, duration: 2400 }, options || {});

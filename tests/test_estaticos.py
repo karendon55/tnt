@@ -82,10 +82,12 @@ class TestHojasDeEstilo(unittest.TestCase):
         antes = set(re.findall(r"/static/css/[^\"]+", client.get("/").text))
         objetivo = STATIC_DIR / "css" / "pantallas.css"
         mtime = objetivo.stat().st_mtime
-        # bien por delante: el sello es el MÁXIMO de todas las fechas, así que
-        # hay que pasar a la hoja más nueva, no solo a la propia: editar otra
-        # hoja dejaba esta por detrás y el test fallaba sin motivo
-        mas_nueva = max(h.stat().st_mtime for h in (STATIC_DIR / "css").glob("*.css"))
+        # bien por delante: el sello es el MÁXIMO de las fechas de las hojas Y
+        # de los JavaScript, así que hay que pasar al más nuevo de todos, no
+        # solo a la propia hoja: editar otra hoja, o tnt.js, la dejaba por
+        # detrás y el test fallaba sin motivo
+        mas_nueva = max(f.stat().st_mtime for f in (*(STATIC_DIR / "css").glob("*.css"),
+                                                    *(STATIC_DIR / "js").glob("*.js")))
         futuro = mas_nueva + 100_000
         try:
             os.utime(objetivo, (futuro, futuro))

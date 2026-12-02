@@ -124,10 +124,10 @@
         <div class="sheet-head">
             <h2 class="sheet-title" id="serieTitulo">Evolución del saldo</h2>
             {% if has_series %}
-            <div class="row gap-sm" role="group" aria-label="Qué serie mostrar">
-                <button type="button" class="btn btn-sm is-active" data-serie="saldo"
+            <div class="row gap-sm" role="group" aria-label="Qué serie mostrar" data-conmutador>
+                <button type="button" class="btn btn-sm is-active" data-vista="saldo"
                         aria-pressed="true">Saldo</button>
-                <button type="button" class="btn btn-sm" data-serie="neto"
+                <button type="button" class="btn btn-sm" data-vista="neto"
                         aria-pressed="false">Neto mensual</button>
             </div>
             {% endif %}
@@ -246,6 +246,7 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
+            ...tntSinMovimiento(),
         };
         const ejes = {
             x: { grid: { display: false }, ticks: { color: text } },
@@ -296,23 +297,13 @@
         document.getElementById('seriePie').textContent = s.pie;
     }
 
-    const serieActiva = () =>
-        document.querySelector('[data-serie].is-active')?.dataset.serie || 'saldo';
+    // El conmutador es el de tnt.js, el mismo de Inversiones. Engancha los
+    // botones una sola vez: repintar por tema no los toca.
+    const grupo = document.querySelector('[data-conmutador]');
+    const activa = grupo ? tntConmutador(grupo, construir) : () => 'saldo';
 
-    construir(serieActiva());
-    (window.tntRepintar = window.tntRepintar || []).push(() => construir(serieActiva()));
-
-    // Los botones se enganchan una sola vez: repintar por tema no los toca.
-    document.querySelectorAll('[data-serie]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('[data-serie]').forEach(b => {
-                const on = b === btn;
-                b.classList.toggle('is-active', on);
-                b.setAttribute('aria-pressed', on ? 'true' : 'false');
-            });
-            construir(btn.dataset.serie);
-        });
-    });
+    construir(activa());
+    (window.tntRepintar = window.tntRepintar || []).push(() => construir(activa()));
 })();
 </script>
 {% endblock %}
