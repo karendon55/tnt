@@ -158,6 +158,7 @@ app/
 │   ├── categorizer.py   # Reglas builtin + aprendidas
 │   ├── categories.py    # Árbol de categorías y resolve_category
 │   ├── balances.py      # Saldos, patrimonio y su curva
+│   ├── benchmark.py     # El fondo frente a su índice de referencia
 │   ├── analytics.py     # Agregados por mes y series
 │   ├── backup_destinations.py # Destinos de backup y la copia a cada uno
 │   ├── recurring.py     # Recurrentes + anomalías
@@ -165,7 +166,7 @@ app/
 ├── static/
 │   ├── css/             # Estilos, en 5 hojas; el orden de carga es la cascada
 │   │                    #   tokens · base · componentes · patrones · pantallas
-│   ├── js/tnt.js        # Tema + confeti
+│   ├── js/tnt.js        # Tema, conmutador de vistas, gráficos quietos si se pide, confeti
 │   └── img/favicon.svg  # Rayo rojo
 └── templates/           # Jinja2
 ```

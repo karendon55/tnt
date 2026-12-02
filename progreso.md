@@ -20,7 +20,7 @@ Aplicación local de finanzas personales para sustituir a HomeBank. Corre en
 | Plantillas | Jinja2 renderizado en servidor, HTMX 1.9.10, sin framework JS |
 | Estilos | sistema propio **"papel en oscuro"** sobre la base de Basecoat |
 | Gráficos | Chart.js 4.4.1 |
-| Tamaño | 8.100 líneas de Python en `app/` y `scripts/`, 3.100 de plantillas, 610 de CSS; 497 tests |
+| Tamaño | 8.450 líneas de Python en `app/` y `scripts/`, 3.200 de plantillas, 610 de CSS; 540 tests |
 
 Basecoat y Chart.js se cargan por CDN. Es deliberado: "100 % local" se refiere
 a **los datos**, no a los assets.
@@ -72,7 +72,9 @@ evolución de saldo o neto mensual, últimos movimientos, previsión y desglose 
 cuentas.
 
 **Inversiones.** Cuentas cuyo valor marca la última valoración declarada, con
-aportado, valor, rentabilidad y la curva de los dos.
+aportado, valor, rentabilidad y la curva de los dos. Con la cifra del índice de
+referencia de cada informe, la curva tiene una segunda vista: el fondo frente a
+su índice, en %.
 
 **Renta** (en Configuración, `/renta`). Por ejercicio, lo que pide la
 declaración del piso alquilado: ingresos por alquiler, seguro de impago, seguro
@@ -114,6 +116,16 @@ valoración declarada** (`account_valuations`). Anotar la revalorización como u
 apunte la convertiría en ingreso del mes. La única función que aplica esta
 regla en bloque es `balances_by_account`, y un test la ata cuenta por cuenta a
 `account_balance`.
+
+### Frente al índice, la rentabilidad del fondo se pondera por tiempo
+El «% sobre lo aportado» de la banda de cifras es lo ganado entre lo puesto: con
+aportaciones repartidas en el tiempo, no es lo que da la entidad. Para comparar
+con el índice, TNT calcula la del fondo como ella, ponderada por tiempo: entre dos
+valoraciones, Dietz modificado (lo aportado pesa por los días que estuvo dentro), y
+los tramos encadenados (`app/services/benchmark.py`). La del índice no se calcula:
+se teclea la «desde el inicio» del informe, que llega con retraso, y se guarda con
+el último día del mes al que llega (`account_benchmarks`), que no es siempre el
+anterior al del informe. Las dos se miden desde el primer mes con las dos cosas.
 
 ### En las reglas gana la específica, no la frecuente
 Desempate: **manual → patrón más largo → priority × hits**. Antes ganaba la más
@@ -321,7 +333,7 @@ de la base de justo antes en `data/importacion-homebank-2025/`.
 
 ## 7. Pendiente
 
-Comprobado contra el código y los datos el 3 de noviembre de 2026.
+Comprobado contra el código y los datos el 2 de diciembre de 2026.
 
 ### Necesita una decisión del usuario
 
@@ -333,22 +345,35 @@ Nada.
 
 ### Recurrente (no es código)
 
-- **El cuarto plazo del IBI** del piso alquilado no llegó en octubre. Cuando llegue,
+- **El cuarto plazo del IBI** del piso alquilado no ha llegado ni en octubre ni en
+  noviembre; el año pasado, el siguiente al de julio llegó el 15/12. Cuando llegue,
   como «Recibo Ayuntamiento de Madrid», irá a «Pago de impuestos»: saldrá en «por
   revisar» de la Renta y hay que pasarlo a «Inmueble alquilado › IBI». Igual cada
   año con los seguros, al renovarse.
 - **Cada mes:** importar los extractos y meter la valoración de Indexa del mes
-  anterior; el formulario ya propone el último día de ese mes.
+  anterior y, en el mismo formulario, la cifra del índice (fila «Benchmark», columna
+  «Desde el inicio») con el mes que diga el informe en «hasta …»; el formulario ya
+  propone el último día de cada uno.
 - **Depósitos:** el de nueve meses vence el 14/02/2027 y el anual el 20/08/2027.
   Sus reglas reflejan la cancelación por el importe; uno nuevo de otro importe
   necesita su propia cuenta y sus dos reglas.
 
 ### Ideas sin desarrollar
 
-- Comparar la rentabilidad del fondo con su benchmark, que Indexa envía en el
-  mismo correo.
 - Años de HomeBank anteriores a 2025: el mismo programa, con otra
   configuración y su tabla de equivalencias.
+
+### Resuelto en diciembre
+
+- **2/12** — Inversiones compara el fondo con su índice de referencia. La cifra «desde
+  el inicio» del informe se guarda con la valoración, y la curva tiene un conmutador
+  «Valor | Frente al índice», el mismo del panel, que ahora vive en `tnt.js`. La del
+  fondo la calcula TNT, ponderada por tiempo. La base de demostración tiene un fondo
+  inventado, y los tres gráficos respetan el movimiento reducido.
+- **2/12** — Los recibos del plan de pensiones de Olga en ING, a «Inversión › Planes
+  de pensiones», también los de 2025: 44 cambiados, los de noviembre ya venían así. El
+  lado del plan sigue en «Traspaso entre cuentas». Al ser traspasos no cambia ningún
+  total. Copia previa junto a la base.
 
 ### Resuelto en noviembre
 

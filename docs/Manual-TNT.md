@@ -211,11 +211,22 @@ Un fondo cambia de valor sin que haya movimientos, así que su saldo no sale de 
 - **Aportado neto:** lo que has puesto menos lo que has sacado.
 - **Valor actual:** la última valoración, con su fecha.
 - **Rentabilidad:** valor menos aportado, en euros y en porcentaje.
-- **Guardar valoración:** la fecha del informe (propone el último día del mes anterior), el valor y una nota.
+- **Guardar valoración:** la fecha del informe (propone el último día del mes anterior), el valor y una nota. Si el informe trae la rentabilidad de su índice de referencia, va en los dos campos del índice (ver más abajo).
 - **La curva:** el valor en tinta y lo aportado en punteado. El hueco entre las dos es tu rentabilidad.
 - **El histórico de valoraciones**, en su desplegable, con un botón para borrar cada una.
 
 La rentabilidad no es un ingreso: no cambia los ingresos y gastos del panel, aunque sí su patrimonio.
+
+### Tu fondo frente a su índice
+
+El informe mensual de la entidad compara la rentabilidad de tu cartera con la de un índice de referencia (en Indexa, la fila «Benchmark»). Para verlo en TNT, al guardar la valoración rellena también:
+
+- **Índice desde el inicio (%):** la cifra de la columna «Desde el inicio» del índice, por ejemplo 4,2.
+- **Índice hasta:** el mes al que llega esa cifra, el que pone el informe en «hasta octubre 2026». El índice se publica con retraso, así que suele ser el mes anterior al del informe, y es lo que el campo propone. Si cambias la fecha del informe, el mes del índice cambia con ella, salvo que lo hayas tocado tú.
+
+Los dos campos son opcionales. Si la cifra no es un porcentaje, o el mes es posterior al del informe, no se guarda nada y TNT dice por qué. Volver a guardar la cifra de un mes sustituye la anterior, y el desplegable **Histórico del índice** tiene un botón para borrar cada una.
+
+Con dos meses que tengan valoración y cifra del índice, encima de la curva aparecen dos botones: **Valor** y **Frente al índice**. La segunda vista enseña, en porcentaje y desde el primer mes con las dos cosas, lo que ha rentado tu fondo (en tinta) y lo que ha rentado el índice (en punteado), que acaba antes porque llega con retraso. La de tu fondo la calcula TNT con tus valoraciones sin contar lo que aportas, así que no se teclea. Debajo, las dos cifras hasta el último mes que tiene las dos.
 
 ## 5.6 Presupuestos
 
