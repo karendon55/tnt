@@ -24,7 +24,7 @@ from app.schema import DEFAULT_CATEGORIES  # noqa: E402
 
 TABLAS = {"accounts", "categories", "transactions", "budgets", "category_rules", "settings",
           "external_transfer_rules", "reconciliations", "import_batches", "account_valuations",
-          "description_aliases"}
+          "description_aliases", "account_benchmarks"}
 
 # Como eran estas dos tablas antes de que existieran los lotes de importación
 # y el importe exacto de las reglas de transferencia.

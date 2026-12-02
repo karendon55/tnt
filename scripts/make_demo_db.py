@@ -70,6 +70,48 @@ with db_cursor() as cur:
                 (cuenta, f.isoformat(), imp, desc, cid, h, datetime.datetime.now().isoformat(timespec="seconds")))
             n += 1
 
+    # Un fondo con el informe de cada mes: su valor, dos aportaciones desde la
+    # cuenta de ahorro (traspasos enlazados) y la cifra del índice de
+    # referencia, que va un mes por detrás y con un decimal, como en los
+    # informes. Se crea después de los movimientos al azar para que ninguno
+    # caiga en él. Así Inversiones y su vista «Frente al índice» tienen algo
+    # que enseñar sin datos de nadie.
+    from app.services.benchmark import month_end, save_index
+
+    cur.execute("insert into accounts(name,bank,type,initial_balance) values(?,?,?,?)",
+                ("Fondo indexado", "Gestora Demo", "investment", 20000.0))
+    fondo, ahorro = cur.lastrowid, ids[1]
+    traspaso = cats.get("Traspaso entre cuentas")
+    aportaciones = {datetime.date(2025, 11, 14): 500.0, datetime.date(2026, 3, 20): 300.0}
+    for dia, importe in aportaciones.items():
+        sale = cur.execute(
+            "insert into transactions(account_id,date,amount,description,category_id,hash) values(?,?,?,?,?,?)",
+            (ahorro, dia.isoformat(), -importe, "Aportación al fondo", traspaso, f"demo-fondo-sale-{dia}")).lastrowid
+        entra = cur.execute(
+            "insert into transactions(account_id,date,amount,description,category_id,hash) values(?,?,?,?,?,?)",
+            (fondo, dia.isoformat(), importe, "Aportación al fondo", traspaso, f"demo-fondo-entra-{dia}")).lastrowid
+        cur.execute("update transactions set transfer_id=? where id=?", (entra, sale))
+        cur.execute("update transactions set transfer_id=? where id=?", (sale, entra))
+
+    # Rentabilidad de cada mes, en %: el fondo rinde un poco menos los meses en
+    # que cobra la comisión trimestral (enero, abril, julio, octubre).
+    # De septiembre de 2025 a agosto de 2026.
+    del_fondo = [0.21, 0.08, 0.22, 0.19, 0.07, 0.24, 0.20, 0.06, 0.23, 0.21, 0.07, 0.18]
+    del_indice = [0.19, 0.20, 0.18, 0.21, 0.20, 0.19, 0.20, 0.18, 0.21, 0.19, 0.20]
+    mes, valor, acumulado = datetime.date(2025, 8, 31), 20310.0, 3.1
+    for i in range(13):
+        if i:
+            siguiente = month_end(mes + datetime.timedelta(days=1))
+            valor = valor * (1 + del_fondo[i - 1] / 100) + sum(
+                a for d, a in aportaciones.items() if mes < d <= siguiente)
+            mes = siguiente
+        cur.execute("insert into account_valuations(account_id,date,value,note) values(?,?,?,?)",
+                    (fondo, mes.isoformat(), round(valor, 2), "Informe mensual (demo)"))
+        if i < 12:                         # el de agosto de 2026 aún no se ha publicado
+            if i:
+                acumulado = (1 + acumulado / 100) * (1 + del_indice[i - 1] / 100) * 100 - 100
+            save_index(cur, fondo, mes, round(acumulado, 1))
+
 print(f"Base de demostración lista: {DB_PATH}")
-print(f"  {n} movimientos inventados, {len(CUENTAS)} cuentas, del "
+print(f"  {n} movimientos inventados, {len(CUENTAS)} cuentas y un fondo, del "
       f"{(hoy - datetime.timedelta(days=239)):%d/%m/%Y} al {hoy:%d/%m/%Y}")

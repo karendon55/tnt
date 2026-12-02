@@ -145,6 +145,20 @@ deprisa**. Si una cifra de tabla se pone en serif, la dirección se rompe.
   El rayo de la marca es la única forma de identidad.
 - **Sin emoji en la interfaz, nunca.**
 
+## Piezas compartidas (se reutilizan, no se rehacen)
+
+- **El conmutador de vistas**: un grupo `.row.gap-sm` con `role="group"`, `aria-label` y el
+  gancho `data-conmutador`, y dentro botones `.btn.btn-sm` con `data-vista` y `aria-pressed`;
+  el pulsado lleva `.is-active` (gris, no rojo: marcar qué ves no es una acción). Lo mueve
+  `tntConmutador(grupo, alElegir)` de `tnt.js`, que trabaja dentro de su grupo y devuelve
+  qué vista está pulsada para repintarla al cambiar de tema. Va a la derecha del título de
+  su bloque. Lo usan el panel («Saldo | Neto mensual») e Inversiones («Valor | Frente al
+  índice»).
+- **Dos líneas que se comparan**: la tuya en tinta (`--text`, 1,6px) con el rojo solo en
+  su último punto; la de referencia en plata discontinua (`--silver`, 1,2px, trazo 5/4):
+  lo aportado frente al valor, el índice frente al fondo. Sin relleno. Un mes sin dato no
+  lleva punto y la línea lo cruza recta.
+
 ## Librerías (máximo dos por superficie)
 
 - **Basecoat CSS** (CDN) aporta reset y componentes; `tokens.css` mapea su contrato de tokens.

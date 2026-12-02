@@ -153,6 +153,21 @@ CREATE TABLE IF NOT EXISTS account_valuations (
 CREATE INDEX IF NOT EXISTS idx_valuations_account
     ON account_valuations(account_id, date DESC);
 
+-- Rentabilidad del índice de referencia de un fondo «desde el inicio», tal
+-- como la da el informe de la entidad, hasta el último mes publicado. Va con
+-- el último día de ESE mes, que no es el de la valoración con la que se
+-- teclea (el índice llega con retraso). Tabla aparte: puede haber índice de
+-- un mes sin valoración, y borrar una valoración no se lo lleva. La UNIQUE
+-- hace de índice para leer las de un fondo.
+CREATE TABLE IF NOT EXISTS account_benchmarks (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id          INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    date                TEXT    NOT NULL,      -- último día del mes, ISO YYYY-MM-DD
+    since_inception_pct REAL    NOT NULL,      -- en %: 4.2 es +4,2 %
+    created_at          TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(account_id, date)
+);
+
 -- Alias de descripciones: cuando la descripción del banco contiene `pattern`
 -- (subcadena en mayúsculas), se muestra `alias` en la UI. La descripción
 -- original NO se modifica en la BD: el alias es solo cosmético.

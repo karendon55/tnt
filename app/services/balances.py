@@ -56,6 +56,23 @@ def contributed(cur: sqlite3.Cursor, account_id: int,
     return round(row["bal"] if row and row["bal"] is not None else 0, 2)
 
 
+def load_flows(cur: sqlite3.Cursor, account_id: int) -> list[tuple[date, float]]:
+    """Los movimientos de una cuenta, del más antiguo al más reciente: en una
+    de inversión, lo aportado (+) y lo reembolsado (-)."""
+    return [(date.fromisoformat(r["date"]), r["amount"]) for r in cur.execute(
+        "SELECT date, amount FROM transactions WHERE account_id = ? ORDER BY date, id",
+        (account_id,))]
+
+
+def contributed_from(initial_balance: float, flows: list[tuple[date, float]],
+                     as_of: date | None = None) -> float:
+    """Lo mismo que `contributed`, con los movimientos ya leídos: para pedirlo
+    en cada fecha de una serie sin una consulta por fecha. Un test las ata
+    fecha a fecha; si cambia la regla, cambia en las dos."""
+    total = initial_balance + sum(amount for day, amount in flows if as_of is None or day <= as_of)
+    return round(total, 2)
+
+
 def account_balance(cur: sqlite3.Cursor, account_id: int) -> float:
     """Saldo de una cuenta.
 
