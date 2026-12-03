@@ -123,6 +123,10 @@ input.cell-edit:focus,select.cell-edit:focus{border-color:var(--accent);
 .table-mov col:nth-child(6){width:150px}
 .table-mov col:nth-child(7){width:116px}
 .table-mov col:nth-child(8){width:74px}
+/* Seguros: una fila por seguro y una columna por año. Las celdas, arriba: si
+   no, una celda de dos líneas junto a otra de cuatro deja las primas de la
+   fila a distinta altura, y son lo que se compara. */
+.tabla-anios td,.tabla-anios th{vertical-align:top}
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media(max-width:900px){.grid-halves,.c2,.c3{grid-template-columns:1fr}}

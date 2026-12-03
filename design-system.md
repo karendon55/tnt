@@ -52,6 +52,9 @@ Alias propios de TNT sobre ese contrato: `--bg`, `--surface`, `--surface-raised`
   acción principal y el punto de aviso; los importes negativos usan `--danger` (`#f87171` en
   oscuro), que es lo que ya hace `tokens.css`.
 - Semáforo de importes: `--success` positivo, `--danger` negativo, `--warning` aviso. Nada más.
+- **Cuando subir es malo, el color lo dice el efecto, no el signo**: en Seguros, una prima
+  que sube va en `--danger` (`.amount-neg`) aunque el porcentaje sea positivo, y una que
+  baja, en `--success` (`.amount-pos`).
 - Los dos temas (claro y oscuro) son obligatorios: todo token nuevo se define en ambos bloques.
   El tema claro de la dirección es el boceto 2 original (fondo hueso), no un negativo mecánico.
 
@@ -154,6 +157,10 @@ deprisa**. Si una cifra de tabla se pone en serif, la dirección se rompe.
   qué vista está pulsada para repintarla al cambiar de tema. Va a la derecha del título de
   su bloque. Lo usan el panel («Saldo | Neto mensual») e Inversiones («Valor | Frente al
   índice»).
+- **La cifra con sus pares debajo** (referencia 3, Mercury), en celdas de tabla que
+  resumen un año: la cifra a tamaño de tabla, y debajo, en `.small`, lo que la explica
+  (la subida en su color, de quién es en `.muted`, lo pagado en `.muted`). Los céntimos,
+  a tamaño completo: es una tabla y se compara. La usa Seguros.
 - **Dos líneas que se comparan**: la tuya en tinta (`--text`, 1,6px) con el rojo solo en
   su último punto; la de referencia en plata discontinua (`--silver`, 1,2px, trazo 5/4):
   lo aportado frente al valor, el índice frente al fondo. Sin relleno. Un mes sin dato no

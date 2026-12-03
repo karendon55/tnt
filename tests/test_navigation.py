@@ -87,6 +87,7 @@ CONFIGURACION = [
     ("Reglas", "/reglas"),
     ("Importar", "/importar"),
     ("Renta", "/renta"),
+    ("Seguros", "/seguros"),
 ]
 
 

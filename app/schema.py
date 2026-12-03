@@ -168,6 +168,30 @@ CREATE TABLE IF NOT EXISTS account_benchmarks (
     UNIQUE(account_id, date)
 );
 
+-- Seguros que se siguen año a año (Configuración › Seguros). Cada uno tiene su
+-- categoría, de la que sale lo pagado; una categoría es de un solo seguro, o
+-- lo pagado se contaría dos veces. Dar de baja no borra: la historia se queda.
+CREATE TABLE IF NOT EXISTS insurances (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL,
+    category_id INTEGER UNIQUE REFERENCES categories(id) ON DELETE SET NULL,
+    archived    INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- La prima anual de cada renovación, con la aseguradora de ese año. El año es
+-- el de la renovación, aunque se pague a plazos.
+CREATE TABLE IF NOT EXISTS insurance_years (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    insurance_id INTEGER NOT NULL REFERENCES insurances(id) ON DELETE CASCADE,
+    year         INTEGER NOT NULL,
+    insurer      TEXT    NOT NULL,
+    premium      REAL    NOT NULL,
+    note         TEXT,
+    created_at   TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(insurance_id, year)
+);
+
 -- Alias de descripciones: cuando la descripción del banco contiene `pattern`
 -- (subcadena en mayúsculas), se muestra `alias` en la UI. La descripción
 -- original NO se modifica en la BD: el alias es solo cosmético.

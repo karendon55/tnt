@@ -112,6 +112,34 @@ with db_cursor() as cur:
                 acumulado = (1 + acumulado / 100) * (1 + del_indice[i - 1] / 100) * 100 - 100
             save_index(cur, fondo, mes, round(acumulado, 1))
 
+    # Seguros, con la prima de cada renovación y sus recibos en su categoría: el
+    # hogar cambia de aseguradora y baja, el coche sube cada año, el de salud se
+    # paga al mes y la moto está dada de baja. Aseguradoras inventadas.
+    from app.services.insurance import create_insurance, save_renewal, set_archived
+
+    corriente = ids[0]
+    seguros = [
+        ("Hogar", "Seguros del hogar", [(2024, "Aseguradora Norte", 285.40), (2025, "Aseguradora Norte", 312.10),
+                                        (2026, "Seguros Levante", 268.00)]),
+        ("Coche", "Seguro coche", [(2024, "Mutua Ejemplo", 498.00), (2025, "Mutua Ejemplo", 529.50),
+                                   (2026, "Mutua Ejemplo", 574.20)]),
+        ("Salud", "Seguros de salud", [(2025, "Clínica Ejemplo", 1032.00), (2026, "Clínica Ejemplo", 1140.00)]),
+        ("Moto", None, [(2024, "Aseguradora Norte", 145.00)]),
+    ]
+    for nombre, categoria, renovaciones in seguros:
+        sid = create_insurance(cur, nombre, cats.get(categoria) if categoria else None)
+        for anio, aseguradora, prima in renovaciones:
+            save_renewal(cur, sid, anio, aseguradora, prima, None)
+    set_archived(cur, sid, True)                       # la moto, la última de la lista
+    recibos = [("2025-03-10", -312.10, "Seguros del hogar"), ("2026-03-10", -268.00, "Seguros del hogar"),
+               ("2025-09-15", -529.50, "Seguro coche"), ("2026-08-14", -574.20, "Seguro coche")]
+    recibos += [(f"2025-{m:02d}-05", -86.00, "Seguros de salud") for m in range(1, 13)]
+    recibos += [(f"2026-{m:02d}-05", -95.00, "Seguros de salud") for m in range(1, 9)]
+    for fecha, importe, categoria in recibos:
+        cur.execute("insert into transactions(account_id,date,amount,description,category_id,hash) "
+                    "values(?,?,?,?,?,?)", (corriente, fecha, importe, f"Recibo seguro {categoria.lower()}",
+                                            cats[categoria], f"demo-seguro-{fecha}-{importe}"))
+
 print(f"Base de demostración lista: {DB_PATH}")
 print(f"  {n} movimientos inventados, {len(CUENTAS)} cuentas y un fondo, del "
       f"{(hoy - datetime.timedelta(days=239)):%d/%m/%Y} al {hoy:%d/%m/%Y}")

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Seguros{% endblock %}
+
+{% macro opciones_categoria(actual, propio) %}
+    <option value="">Sin categoría</option>
+    {% for p in arbol %}
+    <optgroup label="{{ p.name }}">
+        {% for c in p.children %}
+        {% set duenio = ocupadas.get(c.id) %}
+        {% set de_otro = duenio is not none and duenio != propio %}
+        <option value="{{ c.id }}"{% if c.id == actual %} selected{% endif %}{% if de_otro %} disabled{% endif %}>
+            {{ c.name }}{% if de_otro %} (de {{ duenio }}){% endif %}
+        </option>
+        {% endfor %}
+    </optgroup>
+    {% endfor %}
+{% endmacro %}
+
+{# Una celda: la prima a tamaño de tabla y, debajo, lo que la explica. #}
+{% macro celda(c, anio) %}
+    {% if c.premium is not none %}<div class="tabular">{{ c.premium | eur }}</div>
+    {% else %}<div class="muted">—</div>{% endif %}
+    {% if c.change_pct is not none %}
+    <div class="small tabular {% if c.change_pct > 0 %}amount-neg{% elif c.change_pct < 0 %}amount-pos{% else %}muted{% endif %}">{{ c.change_pct | pct_signed }}</div>
+    {% endif %}
+    {% if c.insurer %}
+    <div class="small{% if not c.new_insurer %} muted{% endif %}">{{ c.insurer }}{% if c.new_insurer %} <span class="muted">· nueva</span>{% endif %}</div>
+    {% endif %}
+    {% if c.paid is not none %}
+    <div class="small muted tabular">{% if anio == anio_actual %}llevas{% else %}pagado{% endif %} {{ c.paid | eur }}</div>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+{% include "_settings_nav.html" %}
+<div class="pagehead">
+    <div>
+        <h1>Seguros</h1>
+        <p>
+            La prima de cada seguro año a año. La tecleas con la carta de renovación, antes de
+            pagarla, y aquí ves cuánto sube, con qué aseguradora y lo que de verdad pagaste
+            según los recibos de su categoría.
+        </p>
+    </div>
+</div>
+
+{% if msg %}
+<div class="warnline">
+    <div class="warnline-top">
+        <span class="warndot is-ok" aria-hidden="true"></span>
+        <span>{{ msg }}</span>
+    </div>
+</div>
+{% endif %}
+{% if err %}
+<div class="warnline">
+    <div class="warnline-top">
+        <span class="warndot is-bad" aria-hidden="true"></span>
+        <span>{{ err }}</span>
+    </div>
+</div>
+{% endif %}
+
+{% set activos = tabla.rows | rejectattr("archived") | list %}
+
+{% if not tabla.rows %}
+<p class="empty-state">
+    Todavía no sigues ningún seguro. Añade el primero aquí abajo, con la categoría donde caen
+    sus recibos: de ella sale lo pagado.
+</p>
+{% else %}
+<div class="sheet">
+    {% if tabla.years %}
+    <div class="table-scroll">
+    <table class="table tabla-anios">
+        <thead>
+            <tr>
+                <th>Seguro</th>
+                {% for anio in tabla.years %}<th class="num">{{ anio }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in tabla.rows %}
+            <tr>
+                <td>{{ r.name }}{% if r.archived %} <span class="muted small">· de baja</span>{% endif %}</td>
+                {% for anio in tabla.years %}
+                <td class="num">{% if anio in r.cells %}{{ celda(r.cells[anio], anio) }}{% endif %}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Total</th>
+                {% for anio in tabla.years %}
+                {% set t = tabla.totals[anio] %}
+                <td class="num">
+                    {% if t.premium is not none %}<div class="tabular">{{ t.premium | eur }}</div>
+                    {% else %}<div class="muted">—</div>{% endif %}
+                    {% if t.change_pct is not none %}
+                    <div class="small tabular {% if t.change_pct > 0 %}amount-neg{% elif t.change_pct < 0 %}amount-pos{% else %}muted{% endif %}">{{ t.change_pct | pct_signed }}</div>
+                    {% endif %}
+                    {% if t.paid is not none %}
+                    <div class="small muted tabular">{% if anio == anio_actual %}llevas{% else %}pagado{% endif %} {{ t.paid | eur }}</div>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+        </tfoot>
+    </table>
+    </div>
+    <p class="small muted mt-md">
+        La subida es frente al año anterior; la del total cuenta solo los seguros que tienen
+        prima los dos años. Lo pagado es lo que dicen los recibos de su categoría ese año,
+        descontadas las devoluciones; en el año en curso, lo que llevas.
+    </p>
+    {% else %}
+    <p class="empty-state">
+        Guarda la prima de la última renovación de cada seguro y aquí verás cuánto sube de un
+        año a otro.
+    </p>
+    {% endif %}
+
+    {% if activos %}
+    {# Guardar una renovación es LA acción de esta pantalla: va en rojo. #}
+    <form method="post" action="/seguros/renovacion" class="filterbar mt-lg">
+        <div class="field">
+            <label for="ren-seguro">Seguro</label>
+            <select class="select" id="ren-seguro" name="insurance_id" required>
+                {% for r in activos %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="ren-anio">Año de la renovación</label>
+            <input class="input tabular" type="number" id="ren-anio" name="year" required
+                   min="{{ anio_min }}" max="{{ anio_max }}" value="{{ anio_propuesto }}">
+        </div>
+        <div class="field">
+            <label for="ren-aseguradora">Aseguradora</label>
+            <input class="input" id="ren-aseguradora" name="insurer" required maxlength="60"
+                   list="ren-aseguradoras" autocomplete="off">
+            <datalist id="ren-aseguradoras">
+                {% for a in aseguradoras %}<option value="{{ a }}">{% endfor %}
+            </datalist>
+        </div>
+        <div class="field">
+            <label for="ren-prima">Prima anual (€)</label>
+            <input class="input tabular" type="number" step="0.01" min="0.01" id="ren-prima"
+                   name="premium" required placeholder="412,50">
+        </div>
+        <div class="field">
+            <label for="ren-nota">Nota (opcional)</label>
+            <input class="input" id="ren-nota" name="note" maxlength="200"
+                   placeholder="p. ej. cambio de cobertura">
+        </div>
+        <div class="filterbar-actions">
+            <button type="submit" class="btn btn-primary">Guardar renovación</button>
+        </div>
+    </form>
+    {% endif %}
+
+    {% if renovaciones %}
+    <details class="mt-lg">
+        <summary class="detail-toggle">Renovaciones guardadas ({{ renovaciones | length }})</summary>
+        <p class="small muted mt-md">Para corregir una, guárdala otra vez con el mismo seguro y año.</p>
+        <div class="table-scroll">
+        <table class="table mt-md">
+            <thead><tr><th>Seguro</th><th class="num">Año</th><th>Aseguradora</th>
+                <th class="num">Prima</th><th>Nota</th><th></th></tr></thead>
+            <tbody>
+                {% for v in renovaciones %}
+                <tr>
+                    <td>{{ v.seguro }}</td>
+                    <td class="num tabular">{{ v.anio }}</td>
+                    <td>{{ v.aseguradora }}</td>
+                    <td class="num tabular">{{ v.prima | eur }}</td>
+                    <td class="muted small trunc">{{ v.nota or '—' }}</td>
+                    <td>
+                        <form method="post" action="/seguros/renovacion/{{ v.id }}/borrar"
+                              class="inline-form"
+                              onsubmit="return confirm('¿Borrar la renovación de {{ v.anio }}?');">
+                            <button type="submit" class="icon-btn is-danger"
+                                    aria-label="Borrar la renovación de {{ v.anio }} de {{ v.seguro }}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </details>
+    {% endif %}
+
+    <details class="mt-md">
+        <summary class="detail-toggle">Tus seguros ({{ tabla.rows | length }})</summary>
+        <div class="table-scroll">
+        <table class="table mt-md">
+            <thead><tr><th>Nombre y categoría de sus recibos</th><th></th></tr></thead>
+            <tbody>
+                {% for r in tabla.rows %}
+                <tr>
+                    <td>
+                        <form method="post" action="/seguros/{{ r.id }}/editar" class="row gap-sm">
+                            <input class="input" name="name" value="{{ r.name }}" required maxlength="60"
+                                   aria-label="Nombre de {{ r.name }}">
+                            <select class="select" name="category_id" aria-label="Categoría de {{ r.name }}">
+                                {{ opciones_categoria(r.category_id, r.name) }}
+                            </select>
+                            <button type="submit" class="btn btn-sm">Guardar</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="/seguros/{{ r.id }}/{% if r.archived %}alta{% else %}baja{% endif %}"
+                              class="inline-form">
+                            <button type="submit" class="btn btn-sm">
+                                {% if r.archived %}Reactivar{% else %}Dar de baja{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </details>
+</div>
+{% endif %}
+
+<form method="post" action="/seguros/nuevo" class="filterbar mt-lg">
+    <div class="field">
+        <label for="nuevo-nombre">Añadir un seguro</label>
+        <input class="input" id="nuevo-nombre" name="name" required maxlength="60"
+               placeholder="p. ej. Coche">
+    </div>
+    <div class="field">
+        <label for="nuevo-categoria">Categoría de sus recibos</label>
+        <select class="select" id="nuevo-categoria" name="category_id">
+            {{ opciones_categoria(none, none) }}
+        </select>
+    </div>
+    <div class="filterbar-actions">
+        <button type="submit" class="btn">Añadir seguro</button>
+    </div>
+</form>
+{% endblock %}

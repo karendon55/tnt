@@ -59,10 +59,18 @@ SECCIONES_CONFIG = [
         "resumen": "Lo que pide la declaración del piso alquilado: alquileres, seguros, "
                    "IBI y comunidad de cada año.",
     },
+    # Se mira en cada renovación, unas pocas veces al año.
+    {
+        "key": "insurances",
+        "titulo": "Seguros",
+        "url": "/seguros",
+        "resumen": "La prima de cada seguro año a año: cuánto sube, con qué aseguradora "
+                   "y lo pagado según tus recibos.",
+    },
 ]
 
 
 # Qué valores de `active` cuelgan de Configuración, para iluminar la pestaña
 # padre. Traspasos NO está: vive arriba, y en Configuración solo se enlaza.
 ACTIVOS_CONFIG = {"settings", "backup", "accounts", "categories",
-                  "rules", "import", "aliases", "renta"}
+                  "rules", "import", "aliases", "renta", "insurances"}
