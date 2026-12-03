@@ -379,6 +379,12 @@ Nada.
   seguros), la aseguradora de cada año y lo pagado según los recibos de su categoría.
   Cada seguro tiene su categoría; dar de baja no borra la historia. La base de
   demostración tiene seguros inventados.
+- **3/12** — Los seis seguros del usuario, con sus primas de 2025 y 2026. Los dos
+  médicos y el de defunción compartían «Seguro de salud»: tienen subcategoría propia en
+  «Educación y salud», con sus 64 recibos movidos y una regla manual por cada nombre de
+  recibo. Dos movimientos mal clasificados en «Seguros del hogar» van a su sitio: el
+  recibo del coche que no se renovó (cobrado y devuelto) a «Seguro coche», y un
+  reembolso de Occident a «Seguro de salud». Copia previa junto a la base.
 
 - **2/12** — Inversiones compara el fondo con su índice de referencia. La cifra «desde
   el inicio» del informe se guarda con la valoración, y la curva tiene un conmutador
