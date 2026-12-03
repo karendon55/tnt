@@ -150,6 +150,7 @@ app/
 │   ├── transactions_edit.py # Crear, editar y borrar un movimiento
 │   ├── backup.py        # Backup, backup cifrado y restaurar
 │   ├── accounts.py      # CRUD de cuentas
+│   ├── insurances.py    # Seguros: prima, subida y lo pagado, año a año
 │   ├── categories.py    # Árbol de categorías
 │   └── budgets.py       # Presupuestos mensuales
 ├── services/
@@ -159,6 +160,7 @@ app/
 │   ├── categories.py    # Árbol de categorías y resolve_category
 │   ├── balances.py      # Saldos, patrimonio y su curva
 │   ├── benchmark.py     # El fondo frente a su índice de referencia
+│   ├── insurance.py     # Seguros: la tabla por años, la subida y lo pagado
 │   ├── analytics.py     # Agregados por mes y series
 │   ├── backup_destinations.py # Destinos de backup y la copia a cada uno
 │   ├── recurring.py     # Recurrentes + anomalías

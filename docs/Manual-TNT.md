@@ -155,7 +155,7 @@ Este capítulo recorre la aplicación en el orden de su barra de arriba.
 
 ## 5.1 La barra de arriba y Configuración
 
-Arriba está lo que se mira a menudo: **Panel**, **Movimientos**, **Traspasos**, **Inversiones** y **Presupuestos**. Lo que se toca de vez en cuando vive en **Configuración**, con su propia barra: **Backup**, **Cuentas**, **Categorías**, **Reglas**, **Importar**, **Alias** y **Renta**.
+Arriba está lo que se mira a menudo: **Panel**, **Movimientos**, **Traspasos**, **Inversiones** y **Presupuestos**. Lo que se toca de vez en cuando vive en **Configuración**, con su propia barra: **Backup**, **Cuentas**, **Categorías**, **Reglas**, **Importar**, **Alias**, **Renta** y **Seguros**.
 
 El botón de la luna, arriba a la derecha, cambia entre tema oscuro y claro, y TNT lo recuerda.
 
@@ -366,7 +366,27 @@ Cada concepto tiene su detalle, movimiento a movimiento, y su total, con enlaces
 
 La primera vez que se abre, crea sus categorías. Si borras una, la sección lo avisa y ofrece «Volver a crearla». Con reglas manuales (Reglas), sus recibos llegan solos a su sitio al importar.
 
-## 5.14 En pantallas pequeñas
+## 5.14 Seguros
+
+Ruta: Configuración › Seguros (`/seguros`).
+
+La prima de cada seguro año a año, para ver cuánto sube y decidir si te conviene cambiar de aseguradora. Hay una fila por seguro y una columna por año, y en cada casilla:
+
+- **La prima anual** de la renovación de ese año: la que tecleas con la carta de renovación, antes de pagarla. El año es el de la renovación, aunque pagues a plazos.
+- **La subida** frente al año anterior: en rojo si sube, en verde si baja.
+- **La aseguradora** de ese año. Si es otra que la del año anterior, sale resaltada y con «nueva».
+- **Lo pagado** según los recibos de la categoría del seguro ese año, descontadas las devoluciones. En el año en curso dice «llevas», porque aún no está todo.
+
+Abajo va el total de todos los seguros. Su subida cuenta solo los seguros que tienen prima los dos años: así, añadir uno nuevo no parece una subida.
+
+- **Guardar renovación:** el seguro, el año (en diciembre propone el siguiente, que es cuando llegan las cartas de enero), la aseguradora, la prima anual y una nota. Guardar otra vez el mismo seguro y año la corrige.
+- **Renovaciones guardadas:** todas, con un botón para borrar cada una.
+- **Tus seguros:** el nombre y la categoría de los recibos de cada uno, para cambiarlos, y **Dar de baja** o **Reactivar**. Dar de baja no borra nada: el seguro sigue en la tabla, al final, con su historia. Una categoría es de un solo seguro, para no contar sus recibos dos veces.
+- **Añadir un seguro:** nombre y categoría. Sin categoría también se puede, pero entonces no sale lo pagado.
+
+Si cambias de aseguradora, puede que el primer recibo de la nueva no caiga solo en la categoría del seguro. Clasifícalo una vez en Movimientos y, para que los siguientes vayan solos, crea en Reglas una regla con el nombre que trae el recibo.
+
+## 5.15 En pantallas pequeñas
 
 TNT se adapta a ventanas estrechas, hasta el ancho de un móvil:
 

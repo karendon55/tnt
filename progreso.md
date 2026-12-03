@@ -20,7 +20,7 @@ Aplicación local de finanzas personales para sustituir a HomeBank. Corre en
 | Plantillas | Jinja2 renderizado en servidor, HTMX 1.9.10, sin framework JS |
 | Estilos | sistema propio **"papel en oscuro"** sobre la base de Basecoat |
 | Gráficos | Chart.js 4.4.1 |
-| Tamaño | 8.450 líneas de Python en `app/` y `scripts/`, 3.200 de plantillas, 610 de CSS; 540 tests |
+| Tamaño | 8.900 líneas de Python en `app/` y `scripts/`, 3.450 de plantillas, 620 de CSS; 582 tests |
 
 Basecoat y Chart.js se cargan por CDN. Es deliberado: "100 % local" se refiere
 a **los datos**, no a los assets.
@@ -47,7 +47,7 @@ La documentación está repartida; esto es el mapa.
 
 **Navegación.** Arriba, lo que se hace cada mes: Panel, Movimientos, Traspasos,
 Inversiones, Presupuestos. En **Configuración**, lo de vez en cuando: Backup,
-Cuentas, Categorías, Reglas, Importar, Alias y Renta. El mapa vive en
+Cuentas, Categorías, Reglas, Importar, Alias, Renta y Seguros. El mapa vive en
 `app/navigation.py` y las URLs antiguas siguen funcionando.
 
 **Importación.** ING y CaixaBank (XLS), EuroCaja Rural (CSV) y HomeBank (CSV,
@@ -83,6 +83,13 @@ de los dos seguros. No guarda importes: los saca de los movimientos de la
 categoría «Alquiler» y de las subcategorías de «Inmueble alquilado», y suma en
 céntimos exactos. Al final, «por revisar»: lo que menciona el piso sin estar en
 ningún concepto. Brief en `briefs/renta.md`.
+
+**Seguros** (en Configuración, `/seguros`). Una fila por seguro y una columna por
+año: la prima de la renovación (la teclea el usuario con la carta, antes de
+pagarla), la subida frente al año anterior en rojo o verde, la aseguradora (si
+cambia, con «nueva») y lo pagado según los recibos de su categoría, neto de
+devoluciones. El total sube o baja a igualdad de seguros. Brief en
+`briefs/seguros.md`.
 
 **Backup.** Por destino, cifrado o plano; la contraseña, protegida con clave
 maestra. Restauración desde `.tnt`.
@@ -366,6 +373,12 @@ Nada.
   configuración y su tabla de equivalencias.
 
 ### Resuelto en diciembre
+
+- **3/12** — Configuración › Seguros: la prima de cada seguro año a año, tecleada con la
+  carta de renovación; la subida frente al año anterior (la del total, a igualdad de
+  seguros), la aseguradora de cada año y lo pagado según los recibos de su categoría.
+  Cada seguro tiene su categoría; dar de baja no borra la historia. La base de
+  demostración tiene seguros inventados.
 
 - **2/12** — Inversiones compara el fondo con su índice de referencia. La cifra «desde
   el inicio» del informe se guarda con la valoración, y la curva tiene un conmutador
