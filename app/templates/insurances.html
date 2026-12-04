@@ -71,7 +71,7 @@
 </p>
 {% else %}
 <div class="sheet">
-    {% if tabla.years %}
+    {% if not tabla.empty %}
     <div class="table-scroll">
     <table class="table tabla-anios">
         <thead>
@@ -81,11 +81,11 @@
             </tr>
         </thead>
         <tbody>
-            {% for r in tabla.rows %}
+            {% for r in tabla.shown_rows %}
             <tr>
                 <td>{{ r.name }}{% if r.archived %} <span class="muted small">· de baja</span>{% endif %}</td>
                 {% for anio in tabla.years %}
-                <td class="num">{% if anio in r.cells %}{{ celda(r.cells[anio], anio) }}{% endif %}</td>
+                <td class="num">{% if anio in r.cells %}{{ celda(r.cells[anio], anio) }}{% else %}<div class="muted">—</div>{% endif %}</td>
                 {% endfor %}
             </tr>
             {% endfor %}
@@ -101,6 +101,9 @@
                     {% if t.change_pct is not none %}
                     <div class="small tabular {% if t.change_pct > 0 %}amount-neg{% elif t.change_pct < 0 %}amount-pos{% else %}muted{% endif %}">{{ t.change_pct | pct_signed }}</div>
                     {% endif %}
+                    {% if t.partial %}
+                    <div class="small muted tabular">{{ t.partial[0] }} de {{ t.partial[1] }} renovados</div>
+                    {% endif %}
                     {% if t.paid is not none %}
                     <div class="small muted tabular">{% if anio == anio_actual %}llevas{% else %}pagado{% endif %} {{ t.paid | eur }}</div>
                     {% endif %}
@@ -111,14 +114,24 @@
     </table>
     </div>
     <p class="small muted mt-md">
-        La subida es frente al año anterior; la del total cuenta solo los seguros que tienen
-        prima los dos años. Lo pagado es lo que dicen los recibos de su categoría ese año,
-        descontadas las devoluciones; en el año en curso, lo que llevas.
+        Salen el año en curso y los dos anteriores, y los siguientes en cuanto guardes alguna
+        renovación suya.{% if anteriores %} De los años de antes quedan sus renovaciones, en
+        «Renovaciones guardadas».{% endif %} La subida es frente al año anterior; la del total
+        cuenta solo los seguros que tienen prima los dos años. Lo pagado es lo que dicen los
+        recibos de su categoría ese año, descontadas las devoluciones; en el año en curso, lo
+        que llevas.
     </p>
     {% else %}
     <p class="empty-state">
+        {% if activos %}
+        De {{ tabla.years | first }} a {{ tabla.years | last }} no hay primas ni recibos.
         Guarda la prima de la última renovación de cada seguro y aquí verás cuánto sube de un
         año a otro.
+        {% else %}
+        Todos tus seguros están de baja y de {{ tabla.years | first }} a {{ tabla.years | last }}
+        no tienen primas ni recibos. Para seguir uno, reactívalo en «Tus seguros» o añade otro
+        aquí abajo.
+        {% endif %}
     </p>
     {% endif %}
 

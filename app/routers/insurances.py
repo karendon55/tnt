@@ -57,21 +57,24 @@ def _categoria(texto: str) -> int | None:
 
 @router.get("/seguros", response_class=HTMLResponse)
 def insurances_page(request: Request, msg: str = "", err: str = ""):
+    hoy = date.today()
     with cursor() as cur:
-        tabla = insurance.load(cur)
+        tabla = insurance.load(cur, hoy.year)
         arbol = [p for p in category_tree(cur) if p["kind"] == "expense" and p["children"]]
+    # Todas, también las de los años que ya no salen en la tabla.
     renovaciones = [
         {"id": c.renewal_id, "seguro": r.name, "anio": anio, "aseguradora": c.insurer,
          "prima": c.premium, "nota": c.note}
         for r in tabla.rows for anio, c in sorted(r.cells.items(), reverse=True) if c.renewal_id
     ]
-    hoy = date.today()
     return templates.TemplateResponse(
         request, "insurances.html",
         {
             "active": "insurances",
             "tabla": tabla,
             "renovaciones": renovaciones,
+            # ¿Hay renovaciones de años que ya no salen en la tabla? El pie lo dice.
+            "anteriores": any(v["anio"] < tabla.years[0] for v in renovaciones),
             "arbol": arbol,
             # Qué categoría es de qué seguro, para no ofrecerla a otro.
             "ocupadas": {r.category_id: r.name for r in tabla.rows if r.category_id is not None},

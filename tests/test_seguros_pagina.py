@@ -26,6 +26,21 @@ client = TestClient(app, base_url="http://127.0.0.1:8000")
 HOY = date.today().year
 
 
+def _anios(pagina):
+    """Los años de la cabecera de la tabla por años."""
+    return [int(a) for a in re.findall(r'<th class="num">(\d{4})</th>', pagina)]
+
+
+def _cuerpo(pagina):
+    """El cuerpo de la tabla por años, que es la primera de la página."""
+    return pagina.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+
+
+def _pie(pagina):
+    """La fila del total."""
+    return pagina.split("<tfoot>", 1)[1].split("</tfoot>", 1)[0]
+
+
 class _Base(unittest.TestCase):
     def setUp(self):
         self._vaciar()
@@ -89,16 +104,16 @@ class TestPagina(_Base):
         self.assertIn('action="/seguros/renovacion"', pagina)
 
     def test_la_tabla_enseña_prima_subida_aseguradora_y_pagado(self):
-        self.seguro("Hogar", self.cat_a, [(2024, "Aseguradora A", 300.0), (2025, "Aseguradora B", 330.0)])
-        self.seguro("Coche", self.cat_b, [(2025, "Aseguradora C", 500.0)])
-        self.recibo(self.cat_a, "2025-04-01", -330.0)
+        self.seguro("Hogar", self.cat_a, [(HOY - 2, "Aseguradora A", 300.0), (HOY - 1, "Aseguradora B", 330.0)])
+        self.seguro("Coche", self.cat_b, [(HOY - 1, "Aseguradora C", 500.0)])
+        self.recibo(self.cat_a, f"{HOY - 1}-04-01", -330.0)
         pagina = client.get("/seguros").text
         for texto in ("300,00 €", "330,00 €", "+10,0%", "Aseguradora A", "Aseguradora B", "nueva",
                       "pagado 330,00 €", "Total", "830,00 €"):
             with self.subTest(texto=texto):
                 self.assertIn(texto, pagina)
-        self.assertRegex(pagina, r'<th[^>]*>\s*2024\s*</th>')
-        self.assertRegex(pagina, r'<th[^>]*>\s*2025\s*</th>')
+        for anio in (HOY - 2, HOY - 1, HOY):
+            self.assertRegex(pagina, rf'<th[^>]*>\s*{anio}\s*</th>')
         self.assertIn('class="table-scroll"', pagina)
 
     def test_el_anio_en_curso_dice_lo_que_llevas(self):
@@ -107,23 +122,23 @@ class TestPagina(_Base):
         self.assertIn("llevas 100,00 €", client.get("/seguros").text)
 
     def test_una_subida_va_en_rojo_y_una_bajada_en_verde(self):
-        self.seguro("Hogar", self.cat_a, [(2024, "A", 300.0), (2025, "A", 330.0)])
-        self.seguro("Coche", self.cat_b, [(2024, "C", 500.0), (2025, "C", 450.0)])
+        self.seguro("Hogar", self.cat_a, [(HOY - 2, "A", 300.0), (HOY - 1, "A", 330.0)])
+        self.seguro("Coche", self.cat_b, [(HOY - 2, "C", 500.0), (HOY - 1, "C", 450.0)])
         pagina = client.get("/seguros").text
         self.assertRegex(pagina, r'class="[^"]*amount-neg[^"]*"[^>]*>\s*\+10,0%')
         self.assertRegex(pagina, r'class="[^"]*amount-pos[^"]*"[^>]*>\s*-10,0%')
 
     def test_los_de_baja_se_ven_pero_no_se_ofrecen_para_renovar(self):
-        self.seguro("Hogar", self.cat_a, [(2025, "A", 300.0)])
-        self.seguro("Moto", None, [(2024, "D", 120.0)], de_baja=True)
+        self.seguro("Hogar", self.cat_a, [(HOY - 1, "A", 300.0)])
+        self.seguro("Moto", None, [(HOY - 2, "D", 120.0)], de_baja=True)
         pagina = client.get("/seguros").text
-        self.assertIn("de baja", pagina)
+        self.assertRegex(_cuerpo(pagina), r"Moto\s*<span[^>]*>· de baja</span>")
         formulario = pagina.split('action="/seguros/renovacion"', 1)[1].split("</form>", 1)[0]
         self.assertIn(">Hogar<", formulario)
         self.assertNotIn(">Moto<", formulario)
 
     def test_todos_los_campos_tienen_etiqueta(self):
-        self.seguro("Hogar", self.cat_a, [(2025, "A", 300.0)])
+        self.seguro("Hogar", self.cat_a, [(HOY - 1, "A", 300.0)])
         pagina = client.get("/seguros").text
         ids = re.findall(r'<(?:input|select)[^>]*\bid="([^"]+)"', pagina)
         self.assertTrue(ids)
@@ -137,6 +152,66 @@ class TestPagina(_Base):
         self.seguro("Hogar", self.cat_a, [(2025, "A", 300.0)])
         pagina = client.get("/seguros").text
         self.assertIn('aria-label="Borrar la renovación de 2025 de Hogar"', pagina)
+
+
+class TestAnios(_Base):
+    """La tabla enseña el año en curso y los dos anteriores, aunque estén vacíos;
+    los de antes siguen en la lista de renovaciones guardadas."""
+
+    def test_salen_el_anio_en_curso_y_los_dos_anteriores_aunque_esten_vacios(self):
+        self.seguro("Hogar", self.cat_a, [(HOY - 1, "A", 300.0)])
+        pagina = client.get("/seguros").text
+        self.assertEqual(_anios(pagina), [HOY - 2, HOY - 1, HOY])
+        self.assertEqual(_cuerpo(pagina).count("—"), 2)           # las dos casillas sin nada
+
+    def test_un_anio_de_antes_no_sale_pero_cuenta_para_la_subida_y_sigue_en_la_lista(self):
+        self.seguro("Hogar", self.cat_a, [(HOY - 3, "A", 280.0), (HOY - 2, "A", 308.0)])
+        pagina = client.get("/seguros").text
+        self.assertEqual(_anios(pagina), [HOY - 2, HOY - 1, HOY])
+        self.assertIn("+10,0%", _cuerpo(pagina))                   # 280 -> 308
+        self.assertIn(f'aria-label="Borrar la renovación de {HOY - 3} de Hogar"', pagina)
+
+    def test_la_renovacion_del_anio_que_viene_suma_una_columna(self):
+        self.seguro("Hogar", self.cat_a, [(HOY, "A", 300.0), (HOY + 1, "A", 330.0)])
+        pagina = client.get("/seguros").text
+        self.assertEqual(_anios(pagina), [HOY - 2, HOY - 1, HOY, HOY + 1])
+        self.assertIn("+10,0%", _cuerpo(pagina))
+
+    def test_un_seguro_de_baja_sin_nada_en_esos_anios_no_sale_en_la_tabla(self):
+        self.seguro("Hogar", self.cat_a, [(HOY - 1, "A", 300.0)])
+        self.seguro("Moto", None, [(HOY - 5, "D", 120.0)], de_baja=True)
+        pagina = client.get("/seguros").text
+        self.assertNotIn("Moto", _cuerpo(pagina))
+        self.assertIn('value="Moto"', pagina)                          # sigue en «Tus seguros»
+        self.assertIn(f'aria-label="Borrar la renovación de {HOY - 5} de Moto"', pagina)
+
+    def test_si_solo_hay_anios_de_antes_dice_que_falta_la_prima(self):
+        self.seguro("Hogar", self.cat_a, [(HOY - 4, "A", 300.0)])
+        pagina = client.get("/seguros").text
+        self.assertIn(f"De {HOY - 2} a {HOY} no hay primas ni recibos.", pagina)
+        self.assertIn("Guarda la prima de la última renovación", pagina)
+        self.assertNotIn("tabla-anios", pagina)
+        self.assertIn(f'aria-label="Borrar la renovación de {HOY - 4} de Hogar"', pagina)
+
+    def test_si_todos_estan_de_baja_y_sin_nada_en_esos_anios_dice_como_seguir(self):
+        self.seguro("Moto", None, [(HOY - 4, "D", 120.0)], de_baja=True)
+        pagina = client.get("/seguros").text
+        self.assertIn(f"Todos tus seguros están de baja y de {HOY - 2} a {HOY}", pagina)
+        self.assertNotIn("Guarda la prima", pagina)                     # no hay con qué guardarla
+        self.assertNotIn('action="/seguros/renovacion"', pagina)
+
+    def test_el_total_del_anio_siguiente_dice_cuantos_van_renovados(self):
+        self.seguro("Hogar", self.cat_a, [(HOY, "A", 300.0), (HOY + 1, "A", 330.0)])
+        self.seguro("Coche", self.cat_b, [(HOY, "C", 500.0)])
+        pie = _pie(client.get("/seguros").text)
+        self.assertIn("1 de 2 renovados", pie)
+        self.assertEqual(pie.count("renovados"), 1)                     # el año en curso está completo
+
+    def test_el_pie_solo_habla_de_los_anios_de_antes_si_los_hay(self):
+        self.seguro("Hogar", self.cat_a, [(HOY - 1, "A", 300.0)])
+        self.assertNotIn("De los años de antes", client.get("/seguros").text)
+        self.seguro("Coche", self.cat_b, [(HOY - 3, "C", 500.0)])
+        self.assertIn("De los años de antes quedan sus renovaciones", client.get("/seguros").text)
 
 
 class TestRenovar(_Base):

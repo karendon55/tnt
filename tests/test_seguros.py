@@ -45,11 +45,11 @@ PAGADO = {(10, 2024): 300.0, (10, 2025): 330.0, (10, 2026): 0.0, (11, 2023): 480
 
 class TestTabla(unittest.TestCase):
     def setUp(self):
-        self.t = insurance.build_table(SEGUROS, RENOVACIONES, PAGADO)
+        self.t = insurance.build_table(SEGUROS, RENOVACIONES, PAGADO, 2026)
         self.fila = {r.name: r for r in self.t.rows}
 
-    def test_los_anios_son_los_que_tienen_prima_o_recibos(self):
-        self.assertEqual(self.t.years, [2023, 2024, 2025, 2026])
+    def test_los_anios_son_el_actual_y_los_dos_anteriores(self):
+        self.assertEqual(self.t.years, [2024, 2025, 2026])
 
     def test_los_de_baja_van_al_final(self):
         self.assertEqual([(r.name, r.archived) for r in self.t.rows],
@@ -88,7 +88,7 @@ class TestTabla(unittest.TestCase):
 
     def test_el_total_suma_y_la_subida_es_a_igualdad_de_seguros(self):
         tot = self.t.totals
-        self.assertEqual((tot[2023].premium, tot[2023].change_pct, tot[2023].paid), (None, None, 480.0))
+        self.assertNotIn(2023, tot)                                 # fuera de la tabla
         self.assertEqual((tot[2024].premium, tot[2024].change_pct, tot[2024].paid), (420.0, None, 300.0))
         # 2025: solo Hogar tiene prima en 2024 y 2025 (300 -> 330); el Coche entra
         # ese año y la Moto ya no está: no cuentan para la subida.
@@ -105,17 +105,20 @@ class TestTabla(unittest.TestCase):
             [_seguro(1, "Hogar", 10), _seguro(2, "Coche", 11)],
             [_renovacion(1, 1, 2024, "A", 300.0), _renovacion(2, 1, 2025, "A", 330.0),
              _renovacion(3, 2, 2025, "C", 500.0)],
-            {(11, 2024): 480.0})
+            {(11, 2024): 480.0}, 2026)
         self.assertIsNone(t.rows[1].cells[2024].premium)
         self.assertAlmostEqual(t.totals[2025].change_pct, 10.0)
 
     def test_un_seguro_de_baja_va_al_final_aunque_sea_el_mas_antiguo(self):
-        t = insurance.build_table([_seguro(1, "Moto", None, de_baja=1), _seguro(2, "Hogar", 10)], [], {})
+        t = insurance.build_table([_seguro(1, "Moto", None, de_baja=1), _seguro(2, "Hogar", 10)], [], {}, 2026)
         self.assertEqual([r.name for r in t.rows], ["Hogar", "Moto"])
 
-    def test_sin_nada_no_hay_anios(self):
-        vacia = insurance.build_table(SEGUROS, [], {})
-        self.assertEqual((vacia.years, vacia.totals), ([], {}))
+    def test_sin_nada_salen_los_tres_anios_vacios(self):
+        vacia = insurance.build_table(SEGUROS, [], {}, 2026)
+        self.assertEqual(vacia.years, [2024, 2025, 2026])
+        self.assertEqual((vacia.totals[2024], vacia.totals[2025]), (insurance.Total(None, None, None),) * 2)
+        self.assertEqual(vacia.totals[2026], insurance.Total(None, None, None, (0, 2)))  # faltan las dos del año
+        self.assertTrue(vacia.empty)
         self.assertEqual([r.cells for r in vacia.rows], [{}, {}, {}])
 
 
@@ -182,7 +185,7 @@ class TestCargar(_ConBase):
         con = connect()
         consultas = []
         con.set_trace_callback(lambda sql: consultas.append(sql) if sql.lstrip().upper().startswith("SELECT") else None)
-        tabla = insurance.load(con.cursor())
+        tabla = insurance.load(con.cursor(), 2026)
         con.close()
         self.assertEqual(len(consultas), 3, consultas)
         self.assertEqual(tabla.years, [2024, 2025, 2026])
