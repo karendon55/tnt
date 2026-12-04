@@ -370,18 +370,22 @@ La primera vez que se abre, crea sus categorías. Si borras una, la sección lo 
 
 Ruta: Configuración › Seguros (`/seguros`).
 
-La prima de cada seguro año a año, para ver cuánto sube y decidir si te conviene cambiar de aseguradora. Hay una fila por seguro y una columna por año, y en cada casilla:
+La prima de cada seguro año a año, para ver cuánto sube y decidir si te conviene cambiar de aseguradora. Hay una fila por seguro y una columna por año: el año en curso y los dos anteriores. Si guardas la renovación del año siguiente (en diciembre, con la carta de enero), sale también ese año, en una columna más, hasta que empieza y se va el más viejo. Los años de antes no salen en la tabla: sus renovaciones siguen en **Renovaciones guardadas**, y la del año justo anterior cuenta para la subida del primero.
+
+En cada casilla:
 
 - **La prima anual** de la renovación de ese año: la que tecleas con la carta de renovación, antes de pagarla. El año es el de la renovación, aunque pagues a plazos.
 - **La subida** frente al año anterior: en rojo si sube, en verde si baja.
 - **La aseguradora** de ese año. Si es otra que la del año anterior, sale resaltada y con «nueva».
 - **Lo pagado** según los recibos de la categoría del seguro ese año, descontadas las devoluciones. En el año en curso dice «llevas», porque aún no está todo.
 
-Abajo va el total de todos los seguros. Su subida cuenta solo los seguros que tienen prima los dos años: así, añadir uno nuevo no parece una subida.
+Donde no hay prima, la casilla lleva una raya (—).
+
+Abajo va el total de todos los seguros. Su subida cuenta solo los seguros que tienen prima los dos años: así, añadir uno nuevo no parece una subida. En el año en curso y los siguientes, mientras falte la prima de algún seguro, el total dice cuántos llevas renovados (por ejemplo, «2 de 6 renovados»): suma solo esos.
 
 - **Guardar renovación:** el seguro, el año (en diciembre propone el siguiente, que es cuando llegan las cartas de enero), la aseguradora, la prima anual y una nota. Guardar otra vez el mismo seguro y año la corrige.
-- **Renovaciones guardadas:** todas, con un botón para borrar cada una.
-- **Tus seguros:** el nombre y la categoría de los recibos de cada uno, para cambiarlos, y **Dar de baja** o **Reactivar**. Dar de baja no borra nada: el seguro sigue en la tabla, al final, con su historia. Una categoría es de un solo seguro, para no contar sus recibos dos veces.
+- **Renovaciones guardadas:** todas, también las de los años que ya no salen en la tabla, con un botón para borrar cada una.
+- **Tus seguros:** el nombre y la categoría de los recibos de cada uno, para cambiarlos, y **Dar de baja** o **Reactivar**. Dar de baja no borra nada: el seguro sigue en la tabla, al final, mientras tenga prima o recibos en los años de la tabla, y su historia se queda en Renovaciones guardadas. Una categoría es de un solo seguro, para no contar sus recibos dos veces.
 - **Añadir un seguro:** nombre y categoría. Sin categoría también se puede, pero entonces no sale lo pagado.
 
 Si cambias de aseguradora, puede que el primer recibo de la nueva no caiga solo en la categoría del seguro. Clasifícalo una vez en Movimientos y, para que los siguientes vayan solos, crea en Reglas una regla con el nombre que trae el recibo.

@@ -20,7 +20,7 @@ Aplicación local de finanzas personales para sustituir a HomeBank. Corre en
 | Plantillas | Jinja2 renderizado en servidor, HTMX 1.9.10, sin framework JS |
 | Estilos | sistema propio **"papel en oscuro"** sobre la base de Basecoat |
 | Gráficos | Chart.js 4.4.1 |
-| Tamaño | 8.900 líneas de Python en `app/` y `scripts/`, 3.450 de plantillas, 620 de CSS; 582 tests |
+| Tamaño | 8.950 líneas de Python en `app/` y `scripts/`, 3.450 de plantillas, 620 de CSS; 608 tests |
 
 Basecoat y Chart.js se cargan por CDN. Es deliberado: "100 % local" se refiere
 a **los datos**, no a los assets.
@@ -85,7 +85,8 @@ céntimos exactos. Al final, «por revisar»: lo que menciona el piso sin estar 
 ningún concepto. Brief en `briefs/renta.md`.
 
 **Seguros** (en Configuración, `/seguros`). Una fila por seguro y una columna por
-año: la prima de la renovación (la teclea el usuario con la carta, antes de
+año, del año en curso y los dos anteriores (y el siguiente en cuanto tenga alguna
+renovación; los de antes, en la lista de guardadas): la prima de la renovación (la teclea el usuario con la carta, antes de
 pagarla), la subida frente al año anterior en rojo o verde, la aseguradora (si
 cambia, con «nueva») y lo pagado según los recibos de su categoría, neto de
 devoluciones. El total sube o baja a igualdad de seguros. Brief en
@@ -374,6 +375,16 @@ Nada.
 
 ### Resuelto en diciembre
 
+- **4/12** — Seguros enseña siempre el año en curso y los dos anteriores, con una raya
+  donde no hay nada, y el año siguiente en cuanto tiene alguna renovación (la carta de
+  enero llega en diciembre). Los años de antes salen de la tabla, pero siguen en
+  «Renovaciones guardadas» y cuentan para la subida del primero. Un seguro de baja sin
+  nada en esos años no sale en la tabla. Mientras falte la prima de algún seguro en el
+  año en curso o en uno siguiente, el total dice cuántos van renovados.
+- **4/12** — Las primas de 2024 de los seis seguros, sacadas de los recibos de HomeBank
+  (TNT empieza en 2025). La de salud del usuario y su hija va como doce cuotas, con una
+  nota, porque los recibos empezaron en marzo; la de defunción era de la Purísima
+  Concepción, que pasó a DKV en 2025. Copia previa junto a la base.
 - **3/12** — Configuración › Seguros: la prima de cada seguro año a año, tecleada con la
   carta de renovación; la subida frente al año anterior (la del total, a igualdad de
   seguros), la aseguradora de cada año y lo pagado según los recibos de su categoría.
